@@ -14,7 +14,7 @@ afterEach(function () {
     $this->cleanDir($this->tempDir);
 });
 
-it('benchmarks session start under 20ms', function () {
+it('keeps session start under 20ms', function () {
     $times = [];
 
     for ($i = 0; $i < 20; $i++) {
@@ -32,7 +32,7 @@ it('benchmarks session start under 20ms', function () {
     expect($avg)->toBeLessThan(20);
 });
 
-it('benchmarks get/set pair under 1ms', function () {
+it('keeps get/set pair under 1ms', function () {
     $session = $this->createSession(['storage' => $this->tempDir]);
     $session->start();
 
@@ -52,7 +52,7 @@ it('benchmarks get/set pair under 1ms', function () {
     $session->destroy();
 });
 
-it('benchmarks handleActivity no-expiry under 1ms', function () {
+it('keeps handleActivity no-expiry under 1ms', function () {
     $session = $this->createTestableSession([
         'storage' => $this->tempDir,
         'guard' => ['regeneration' => 0],
@@ -78,7 +78,7 @@ it('benchmarks handleActivity no-expiry under 1ms', function () {
     $session->destroy();
 });
 
-it('benchmarks handleRegeneration no-regen under 0.5ms', function () {
+it('keeps handleRegeneration no-regen under 0.5ms', function () {
     $session = $this->createTestableSession([
         'storage' => $this->tempDir,
         'guard' => ['regeneration' => 900],

@@ -16,7 +16,7 @@ afterEach(function () {
     $this->cleanDir($this->tempDir);
 });
 
-it('benchmarks write+close under 10ms avg', function () {
+it('keeps write+close under 10ms avg', function () {
     $times = [];
 
     for ($i = 0; $i < 100; $i++) {
@@ -31,7 +31,7 @@ it('benchmarks write+close under 10ms avg', function () {
     expect($avg)->toBeLessThan(10);
 });
 
-it('benchmarks read cache miss under 5ms avg', function () {
+it('keeps read cache miss under 5ms avg', function () {
     for ($i = 0; $i < 50; $i++) {
         $this->handler->write("bench_{$i}", str_repeat('y', 1024));
     }
@@ -50,7 +50,7 @@ it('benchmarks read cache miss under 5ms avg', function () {
     expect($avg)->toBeLessThan(5);
 });
 
-it('benchmarks read cache hit under 0.5ms avg', function () {
+it('keeps read cache hit under 0.5ms avg', function () {
     $this->handler->write('cached_id', str_repeat('z', 1024));
     $this->handler->close();
 
@@ -69,7 +69,7 @@ it('benchmarks read cache hit under 0.5ms avg', function () {
     expect($avg)->toBeLessThan(0.5);
 });
 
-it('benchmarks gc 500 files under 200ms', function () {
+it('keeps gc 500 files under 200ms', function () {
     for ($i = 0; $i < 500; $i++) {
         $this->handler->write("gc_{$i}", 'data');
     }
@@ -82,7 +82,7 @@ it('benchmarks gc 500 files under 200ms', function () {
     expect($elapsed)->toBeLessThan(200);
 });
 
-it('benchmarks destroy under 5ms avg', function () {
+it('keeps destroy under 5ms avg', function () {
     for ($i = 0; $i < 50; $i++) {
         $this->handler->write("destroy_{$i}", 'data');
     }
@@ -101,7 +101,7 @@ it('benchmarks destroy under 5ms avg', function () {
     expect($avg)->toBeLessThan(5);
 });
 
-it('benchmarks updateTimestamp under 2ms avg', function () {
+it('keeps updateTimestamp under 2ms avg', function () {
     $this->handler->write('ts_id', 'data');
     $this->handler->close();
 
