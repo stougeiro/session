@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use STDW\Session\Handler\SqliteSessionHandler;
 use Tests\Helpers\SessionTestHelper;
+use Tests\Helpers\TestableSqliteSessionHandler;
 
 uses(SessionTestHelper::class);
 
@@ -13,6 +14,13 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+    TestableSqliteSessionHandler::$failCreateDirectory = false;
+    TestableSqliteSessionHandler::$failRead = false;
+    TestableSqliteSessionHandler::$failGc = false;
+    TestableSqliteSessionHandler::$failInsert = false;
+    TestableSqliteSessionHandler::$failBegin = false;
+    TestableSqliteSessionHandler::$failCommit = false;
+    TestableSqliteSessionHandler::$rolledBack = false;
     $this->cleanDir($this->tempDir);
 });
 
@@ -302,4 +310,70 @@ it('updateTimestamp returns false for nonexistent session', function () {
     $result = $this->handler->updateTimestamp('nonexistent_id', 'data');
 
     expect($result)->toBeTrue();
+});
+
+it('throws when the storage directory cannot be created', function () {
+    TestableSqliteSessionHandler::$failCreateDirectory = true;
+
+    try {
+        new TestableSqliteSessionHandler($this->tempDir . '/blocked_' . uniqid());
+    } finally {
+        TestableSqliteSessionHandler::$failCreateDirectory = false;
+    }
+})->throws(\RuntimeException::class, 'Failed to create session storage directory');
+
+it('rejects invalid session ids', function () {
+    expect($this->handler->read('../bad'))->toBeFalse()
+        ->and($this->handler->write('../bad', 'data'))->toBeFalse()
+        ->and($this->handler->destroy('../bad'))->toBeFalse()
+        ->and($this->handler->updateTimestamp('../bad', 'data'))->toBeFalse();
+});
+
+it('returns false when reading fails', function () {
+    $handler = new TestableSqliteSessionHandler($this->tempDir);
+    TestableSqliteSessionHandler::$failRead = true;
+
+    expect($handler->read('read_fail'))->toBeFalse();
+});
+
+it('returns false when gc fails', function () {
+    $handler = new TestableSqliteSessionHandler($this->tempDir);
+    TestableSqliteSessionHandler::$failGc = true;
+
+    expect($handler->gc(60))->toBeFalse();
+});
+
+it('returns false when the transaction cannot start', function () {
+    $handler = new TestableSqliteSessionHandler($this->tempDir);
+    $handler->write('begin_fail', 'data');
+    TestableSqliteSessionHandler::$failBegin = true;
+
+    expect($handler->close())->toBeFalse();
+});
+
+it('rolls back when inserting fails', function () {
+    $handler = new TestableSqliteSessionHandler($this->tempDir);
+    $handler->write('insert_fail', 'data');
+    TestableSqliteSessionHandler::$failInsert = true;
+
+    expect($handler->close())->toBeFalse()
+        ->and(TestableSqliteSessionHandler::$rolledBack)->toBeTrue();
+});
+
+it('returns false when the transaction cannot commit', function () {
+    $handler = new TestableSqliteSessionHandler($this->tempDir);
+    $handler->write('commit_fail', 'data');
+    TestableSqliteSessionHandler::$failCommit = true;
+
+    expect($handler->close())->toBeFalse();
+});
+
+it('creates a new storage directory when missing', function () {
+    $dir = $this->tempDir . '/new_sqlite_' . uniqid();
+    $handler = new SqliteSessionHandler($dir);
+
+    expect(is_dir($dir))->toBeTrue();
+
+    $handler->close();
+    $this->cleanDir($dir);
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use STDW\Session\Handler\FileSessionHandler;
 use Tests\Helpers\SessionTestHelper;
+use Tests\Helpers\TestableFileSessionHandler;
 
 uses(SessionTestHelper::class);
 
@@ -13,6 +14,8 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+    TestableFileSessionHandler::$failCreateDirectory = false;
+    TestableFileSessionHandler::$failWrite = false;
     $this->cleanDir($this->tempDir);
 });
 
@@ -272,4 +275,46 @@ it('updateTimestamp returns true for nonexistent file', function () {
     $result = $this->handler->updateTimestamp('nonexistent', 'data');
 
     expect($result)->toBeTrue();
+});
+
+it('reads an existing session file after a cache miss', function () {
+    $id = 'disk_' . uniqid();
+    $this->handler->write($id, 'disk_data');
+    $this->handler->close();
+
+    $reader = $this->createFileHandler($this->tempDir);
+
+    expect($reader->read($id))->toBe('disk_data');
+
+    $reader->destroy($id);
+});
+
+it('throws when the storage directory cannot be created', function () {
+    TestableFileSessionHandler::$failCreateDirectory = true;
+
+    try {
+        new TestableFileSessionHandler($this->tempDir . '/blocked_' . uniqid());
+    } finally {
+        TestableFileSessionHandler::$failCreateDirectory = false;
+    }
+})->throws(\RuntimeException::class, 'Failed to create session storage directory');
+
+it('rejects invalid session ids', function () {
+    expect($this->handler->read('../bad'))->toBeFalse()
+        ->and($this->handler->write('../bad', 'data'))->toBeFalse()
+        ->and($this->handler->destroy('../bad'))->toBeFalse()
+        ->and($this->handler->updateTimestamp('../bad', 'data'))->toBeFalse();
+});
+
+it('returns false when a pending write fails on close', function () {
+    $handler = new TestableFileSessionHandler($this->tempDir);
+    TestableFileSessionHandler::$failWrite = true;
+
+    try {
+        $handler->write('close_fail', 'data');
+
+        expect($handler->close())->toBeFalse();
+    } finally {
+        TestableFileSessionHandler::$failWrite = false;
+    }
 });
