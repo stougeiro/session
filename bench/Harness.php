@@ -139,14 +139,14 @@ final class Harness
             'median ms',
             'p95 ms',
             'ops/sec',
-            'peak MB',
-            'mem delta KB'
+            'peak KB',
+            'delta KB'
         );
         $lines[] = str_repeat('-', 130);
 
         foreach ($results as $name => $result) {
             $lines[] = sprintf(
-                '%-34s %10d %8d %11.6f %11.6f %11.6f %12.2f %10.2f %10.2f',
+                '%-34s %10d %8d %11.6f %11.6f %11.6f %12.2f %10.1f %10.1f',
                 $name,
                 $result['iterations'],
                 $result['samples'],
@@ -154,7 +154,7 @@ final class Harness
                 $result['median_ms'],
                 $result['p95_ms'],
                 $result['ops_per_sec'],
-                $result['peak_memory_bytes'] / 1024 / 1024,
+                $result['peak_memory_bytes'] / 1024,
                 $result['memory_delta_bytes'] / 1024,
             );
         }
