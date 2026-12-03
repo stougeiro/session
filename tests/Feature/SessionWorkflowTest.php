@@ -92,7 +92,7 @@ it('session persists data correctly', function () {
 it('session handles activity timeout', function () {
     $session = $this->createTestableSession([
         'storage' => $this->tempDir,
-        'garbage_collector' => [
+        'gc' => [
             'maxlifetime' => 1,
         ],
     ]);
@@ -105,7 +105,7 @@ it('session handles activity timeout', function () {
 
     $session2 = $this->createTestableSession([
         'storage' => $this->tempDir,
-        'garbage_collector' => [
+        'gc' => [
             'maxlifetime' => 1,
         ],
     ]);
@@ -123,25 +123,17 @@ it('session handles activity timeout', function () {
 it('session regeneration works', function () {
     $session = $this->createTestableSession([
         'storage' => $this->tempDir,
-        'extra' => [
-            'regeneration' => true,
-            'regeneration_time' => 1,
-        ],
+        'guard' => ['regeneration' => 1],
     ]);
 
     $session->start();
     $session->set('key', 'value');
 
-    $oldId = $session->id();
-
     $_SESSION['_last_regeneration_'] = time() - 10;
 
     $session2 = $this->createTestableSession([
         'storage' => $this->tempDir,
-        'extra' => [
-            'regeneration' => true,
-            'regeneration_time' => 1,
-        ],
+        'guard' => ['regeneration' => 1],
     ]);
 
     $session2->start();
@@ -150,4 +142,19 @@ it('session regeneration works', function () {
     expect($_SESSION)->toHaveKey('_last_regeneration_');
 
     $session2->destroy();
+});
+
+it('automatically regenerates after the configured interval', function () {
+    $session = $this->createTestableSession([
+        'storage' => $this->tempDir,
+        'guard' => ['regeneration' => 1],
+    ]);
+
+    $session->start();
+    $_SESSION['_last_regeneration_'] = time() - 10;
+    \Tests\Helpers\TestableSession::$regenerations = 0;
+
+    $session->start();
+
+    expect(\Tests\Helpers\TestableSession::$regenerations)->toBe(1);
 });

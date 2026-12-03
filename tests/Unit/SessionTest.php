@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use STDW\Contract\Session\Type\SameSite;
 use STDW\Session\Session;
 use STDW\Session\SessionConfig;
 use Tests\Helpers\SessionTestHelper;
@@ -22,6 +23,7 @@ afterEach(function () {
         'HTTPS', 'SERVER_PORT',
     ]));
     $this->cleanDir($this->tempDir);
+    TestableSession::$initialStatus = null;
 });
 
 it('returns session id as string', function () {
@@ -341,23 +343,23 @@ it('resolveSameSite returns Lax when sameSite is None and not HTTPS', function (
     $_SERVER['HTTPS'] = 'off';
 
     $reflection = new ReflectionMethod($this->session, 'resolveSameSite');
-    $result = $reflection->invoke($this->session, 'None');
+    $result = $reflection->invoke($this->session, SameSite::None);
 
-    expect($result)->toBe('Lax');
+    expect($result)->toBe(SameSite::Lax);
 });
 
 it('resolveSameSite returns Strict when sameSite is Strict', function () {
     $reflection = new ReflectionMethod($this->session, 'resolveSameSite');
-    $result = $reflection->invoke($this->session, 'Strict');
+    $result = $reflection->invoke($this->session, SameSite::Strict);
 
-    expect($result)->toBe('Strict');
+    expect($result)->toBe(SameSite::Strict);
 });
 
 it('resolveSameSite returns Lax when sameSite is Lax', function () {
     $reflection = new ReflectionMethod($this->session, 'resolveSameSite');
-    $result = $reflection->invoke($this->session, 'Lax');
+    $result = $reflection->invoke($this->session, SameSite::Lax);
 
-    expect($result)->toBe('Lax');
+    expect($result)->toBe(SameSite::Lax);
 });
 
 it('resolveSameSite returns None when sameSite is None and HTTPS', function () {
@@ -365,7 +367,30 @@ it('resolveSameSite returns None when sameSite is None and HTTPS', function () {
     $_SERVER['SERVER_PORT'] = 443;
 
     $reflection = new ReflectionMethod($this->session, 'resolveSameSite');
-    $result = $reflection->invoke($this->session, 'None');
+    $result = $reflection->invoke($this->session, SameSite::None);
 
-    expect($result)->toBe('None');
+    expect($result)->toBe(SameSite::None);
 });
+
+it('regenerates the session id explicitly', function () {
+    $this->session->start();
+    TestableSession::$regenerations = 0;
+
+    $this->session->regenerate();
+
+    expect(TestableSession::$regenerations)->toBe(1);
+});
+
+it('does not regenerate when the session is inactive', function () {
+    TestableSession::$regenerations = 0;
+
+    $this->session->regenerate();
+
+    expect(TestableSession::$regenerations)->toBe(0);
+});
+
+it('throws when sessions are disabled', function () {
+    TestableSession::$initialStatus = PHP_SESSION_DISABLED;
+
+    new TestableSession($this->createSessionConfig(['storage' => $this->tempDir]));
+})->throws(RuntimeException::class, 'Session is disabled in the current PHP configuration');

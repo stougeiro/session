@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use STDW\Contract\Session\Type\SameSite;
 use STDW\Session\SessionConfig;
 use Tests\Helpers\SessionTestHelper;
 
@@ -21,7 +22,7 @@ it('creates config with default values', function () {
     expect($config->handler())->toBe('file');
     expect($config->name())->toBe('PHPSESSID');
     expect($config->cookieLifetime())->toBe(0);
-    expect($config->cookieSameSite())->toBe('Lax');
+    expect($config->cookieSameSite())->toBe(SameSite::Lax);
     expect($config->gcMaxLifetime())->toBe(1200);
     expect($config->gcProbability())->toBe(1);
     expect($config->gcDivisor())->toBe(100);
@@ -104,7 +105,7 @@ it('creates config with custom cookie settings', function () {
     ]);
 
     expect($config->cookieLifetime())->toBe(3600);
-    expect($config->cookieSameSite())->toBe('Strict');
+    expect($config->cookieSameSite())->toBe(SameSite::Strict);
 });
 
 it('validates cookie lifetime min', function () {
@@ -134,7 +135,7 @@ it('normalizes same_site value', function () {
         ],
     ]);
 
-    expect($config->cookieSameSite())->toBe('Strict');
+    expect($config->cookieSameSite())->toBe(SameSite::Strict);
 });
 
 it('falls back to Lax for invalid same_site', function () {
@@ -144,7 +145,7 @@ it('falls back to Lax for invalid same_site', function () {
         ],
     ]);
 
-    expect($config->cookieSameSite())->toBe('Lax');
+    expect($config->cookieSameSite())->toBe(SameSite::Lax);
 });
 
 it('creates config with custom garbage collector settings', function () {
@@ -254,7 +255,7 @@ it('creates config from fixture custom', function () {
     expect($config->handler())->toBe('file');
     expect($config->name())->toBe('CUSTOM_SESSID');
     expect($config->cookieLifetime())->toBe(3600);
-    expect($config->cookieSameSite())->toBe('Strict');
+    expect($config->cookieSameSite())->toBe(SameSite::Strict);
     expect($config->gcMaxLifetime())->toBe(600);
     expect($config->guardRegeneration())->toBe(300);
 });
