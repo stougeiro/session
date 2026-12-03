@@ -116,7 +116,7 @@ if ( ! $session->has('user_id')) {
 
 ## 📊 Exploratory benchmark
 
-The benchmark is a measurement tool, not a CI gate. It is useful for comparing
+The benchmark is powered by `stougeiro/bench` (Simple Bench), a measurement tool, not a CI gate. It is useful for comparing
 scenarios, spotting bottlenecks, and evaluating security/performance tradeoffs
 on the same machine and PHP version.
 

@@ -125,7 +125,7 @@ if ( ! $session->has('user_id')) {
 
 ## 📊 Benchmark exploratório
 
-O benchmark é uma ferramenta de medição, não um gate de CI. Ele serve para
+O benchmark usa `stougeiro/bench` (Simple Bench), uma ferramenta de medição, não um gate de CI. Ele serve para
 comparar cenários, identificar gargalos e avaliar tradeoffs de
 segurança/performance na mesma máquina e versão do PHP.
 
