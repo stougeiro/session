@@ -33,3 +33,7 @@ Thumbs.db
 opencode.json
 
 !.gitkeep
+
+# Benchmarks
+bench-baseline.json
+bench-results/
