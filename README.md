@@ -1,4 +1,6 @@
-![PHP](https://img.shields.io/badge/PHP-%20^8.2-777BB4)
+[English](README.md) | [Português](README.pt.md)
+
+![PHP](https://img.shields.io/badge/PHP-%20^8.3-777BB4)
 ![PHPStan-Level](https://img.shields.io/badge/PHPStan-Level%209-224488)
 ![Pest-php](https://img.shields.io/badge/Tests-Passed-019733)
 ![License](https://img.shields.io/badge/License-MIT-777)
@@ -90,6 +92,9 @@ $session->set('user_id', 42);
 // retrieve data
 $userId = $session->get('user_id');
 
+// regenerate id explicitly
+$session->regenerate();
+
 // remove data
 $session->remove('user_id');
 
@@ -108,6 +113,26 @@ if ( ! $session->has('user_id')) {
 
 // authenticated area...
 ```
+
+## 📊 Exploratory benchmark
+
+The benchmark is a measurement tool, not a CI gate. It is useful for comparing
+scenarios, spotting bottlenecks, and evaluating security/performance tradeoffs
+on the same machine and PHP version.
+
+```bash
+composer bench
+composer bench -- --filter=session
+composer bench -- --json
+composer bench -- --save=bench-baseline.json
+composer bench -- --baseline=bench-baseline.json
+composer bench -- --include-optional --filter=native
+```
+
+It runs without PCOV/Xdebug and reports average, median, p95, ops/sec, and peak
+memory per scenario. Baseline files are local and are not committed.
+
+---
 
 ---
 
